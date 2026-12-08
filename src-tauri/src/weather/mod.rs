@@ -82,6 +82,9 @@ pub(super) fn coordinates(latitude: f64, longitude: f64) -> Result<(), String> {
 pub(super) fn client() -> Result<Client, String> {
     Client::builder()
         .timeout(Duration::from_secs(12))
+        // Open-Meteo answers directly from here in a second; the system proxy is what hangs, and
+        // reqwest reads that setting by default. Weather should not depend on a VPN being right.
+        .no_proxy()
         .redirect(Policy::none())
         .build()
         .map_err(|error| format!("Could not create weather request: {error}"))
